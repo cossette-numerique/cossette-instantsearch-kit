@@ -1,0 +1,68 @@
+{
+	"name": "cossette-instantsearch-kit",
+	"version": "0.1.0",
+	"description": "Svelte InstantSearch widgets and SvelteKit SSR adapter (port of react-instantsearch + react-instantsearch-nextjs)",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+ssh://git@github-work:cossette-numerique/cossette-instantsearch-kit.git"
+	},
+	"keywords": [
+		"svelte",
+		"sveltekit",
+		"algolia",
+		"instantsearch",
+		"search",
+		"ssr"
+	],
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build && npm run prepack",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"prepack": "svelte-kit sync && svelte-package && publint",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
+	},
+	"files": [
+		"dist",
+		"!dist/**/*.test.*",
+		"!dist/**/*.spec.*"
+	],
+	"sideEffects": [
+		"**/*.css"
+	],
+	"svelte": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"svelte": "./dist/index.js"
+		}
+	},
+	"peerDependencies": {
+		"@sveltejs/kit": "^2.0.0",
+		"algoliasearch": ">=4.0.0 <6.0.0",
+		"svelte": "^5.0.0"
+	},
+	"dependencies": {
+		"algoliasearch-helper": "^3.26.0",
+		"instantsearch.js": "^4.108.0",
+		"qs": "^6.15.3"
+	},
+	"devDependencies": {
+		"@sveltejs/adapter-auto": "^7.0.1",
+		"@sveltejs/kit": "^2.63.0",
+		"@sveltejs/package": "^2.5.8",
+		"@sveltejs/vite-plugin-svelte": "^7.1.2",
+		"@types/qs": "^6.15.1",
+		"algoliasearch": "^5.56.0",
+		"publint": "^0.3.21",
+		"svelte": "^5.56.1",
+		"svelte-check": "^4.6.0",
+		"instantsearch.css": "^8.5.1",
+		"typescript": "^5.9.3",
+		"vite": "^8.0.16"
+	}
+}
