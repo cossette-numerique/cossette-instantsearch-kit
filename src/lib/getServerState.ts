@@ -2,28 +2,28 @@ import { getInitialResults, waitForResults } from 'instantsearch.js/es/lib/serve
 import { render } from 'svelte/server';
 
 import {
-	SERVER_CONTEXT_KEY,
 	popServerContext,
 	pushServerContext,
 	registerServerSearch,
 	takeServerSearch,
 	type InstantSearchServerContextValue
 } from './context/serverContext.js';
+import ServerStateRoot from './ServerStateRoot.svelte';
 import type { InstantSearchServerState } from './types.js';
 
 export type { InstantSearchServerContextValue } from './context/serverContext.js';
 export { getServerContext, setServerContext } from './context/serverContext.js';
 
 /**
- * Renders a Svelte page/component on the server, waits for InstantSearch
+ * Renders a Svelte component on the server, waits for InstantSearch
  * results, and returns serializable initial results for hydration.
  *
- * Mirrors react-instantsearch-core `getServerState`.
+ * Pass a regular component (e.g. `Search.svelte`), not `+page.svelte`.
  *
  * @example
  * ```ts
  * // +page.server.ts
- * import { getServerState } from 'svelte-instantsearch';
+ * import { getServerState } from 'cossette-instantsearch-kit';
  * import Search from './Search.svelte';
  *
  * export const load = ({ url }) => getServerState(Search, url);
@@ -44,9 +44,11 @@ export async function getServerState(
 
 	pushServerContext(serverContext);
 	try {
-		render(component, {
-			props: {},
-			context: new Map([[SERVER_CONTEXT_KEY, serverContext]])
+		render(ServerStateRoot, {
+			props: {
+				serverContext,
+				component
+			}
 		});
 	} finally {
 		popServerContext();
@@ -59,7 +61,7 @@ export async function getServerState(
 
 	if (!search) {
 		throw new Error(
-			"Unable to retrieve InstantSearch's server state in `getServerState()`. Did you mount <InstantSearch> or <InstantSearchKit>?"
+			"Unable to retrieve InstantSearch's server state in `getServerState()`. Did you mount <InstantSearch> or <InstantSearchKit>? Pass a regular component (not +page.svelte) to getServerState."
 		);
 	}
 

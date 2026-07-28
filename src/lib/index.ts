@@ -4,6 +4,7 @@ export { default as connect } from './connect.js';
 export { default as InstantSearch } from './InstantSearch.svelte';
 export { default as InstantSearchSSRProvider } from './InstantSearchSSRProvider.svelte';
 export { default as InstantSearchKit } from './InstantSearchKit.svelte';
+export { default as ServerStateRoot } from './ServerStateRoot.svelte';
 
 export { getServerState, getServerContext, setServerContext } from './getServerState.js';
 export type { InstantSearchServerContextValue } from './getServerState.js';

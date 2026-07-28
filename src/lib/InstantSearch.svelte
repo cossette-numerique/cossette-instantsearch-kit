@@ -7,7 +7,7 @@
 
 	import { setInstantSearchContext } from './context/instantSearchContext.js';
 	import { setIndexContext } from './context/indexContext.js';
-	import { getServerContext } from './context/serverContext.js';
+	import { getServerContext, registerServerSearch } from './context/serverContext.js';
 	import { getSSRContext } from './context/ssrContext.js';
 	import {
 		createSvelteKitRouting,
@@ -91,6 +91,7 @@
 	// Register before start() so getServerState can observe the instance even if routing throws.
 	if (serverContext) {
 		serverContext.notifyServer(search);
+		registerServerSearch(search);
 	}
 
 	search.start();
