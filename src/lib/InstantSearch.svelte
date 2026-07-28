@@ -3,11 +3,17 @@
 	import type { InstantSearchOptions } from 'instantsearch.js';
 	import InstantSearchClass from 'instantsearch.js/es/lib/InstantSearch';
 	import type { Snippet } from 'svelte';
+	import { browser } from '$app/environment';
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 
 	import { setInstantSearchContext } from './context/instantSearchContext.js';
 	import { setIndexContext } from './context/indexContext.js';
-	import { getServerContext, registerServerSearch } from './context/serverContext.js';
+	import {
+		getServerContext,
+		isCollectingServerSearch,
+		registerServerSearch
+	} from './context/serverContext.js';
 	import { getSSRContext } from './context/ssrContext.js';
 	import {
 		createSvelteKitRouting,
@@ -38,19 +44,24 @@
 
 	const serverContext = getServerContext();
 	const ssrContext = getSSRContext();
+	const collectingServerState = Boolean(serverContext) || isCollectingServerSearch();
 
 	function resolveInitialResults(instanceIndexName: string) {
 		if (ssrContext?.initialResults) {
 			return ssrContext.initialResults;
 		}
 
-		if (!serverContext && page.data) {
-			const data = page.data as Record<string, unknown>;
-			if (data.initialResults) {
-				return data.initialResults as NonNullable<InstantSearchClass['_initialResults']>;
-			}
-			if (Object.keys(data).includes(instanceIndexName)) {
-				return data as NonNullable<InstantSearchClass['_initialResults']>;
+		if (!collectingServerState) {
+			try {
+				const data = page.data as Record<string, unknown>;
+				if (data?.initialResults) {
+					return data.initialResults as NonNullable<InstantSearchClass['_initialResults']>;
+				}
+				if (data && Object.keys(data).includes(instanceIndexName)) {
+					return data as NonNullable<InstantSearchClass['_initialResults']>;
+				}
+			} catch {
+				// Outside Kit page rendering
 			}
 		}
 
@@ -74,8 +85,17 @@
 	});
 
 	const initialResults = resolveInitialResults(indexName);
-	if (initialResults) {
-		search._initialResults = initialResults;
+	// On the server (and when hydrating), inject initial results so InstantSearch
+	// does not schedule a search that getServerState will not use.
+	if (collectingServerState || initialResults) {
+		search._initialResults = initialResults || {};
+		search._manuallyResetScheduleSearch = true;
+	}
+
+	// Register before setContext — under Kit `load`, setContext may throw.
+	if (collectingServerState) {
+		serverContext?.notifyServer(search);
+		registerServerSearch(search);
 	}
 
 	setInstantSearchContext(search);
@@ -83,18 +103,21 @@
 
 	if ('addAlgoliaAgent' in searchClient && typeof searchClient.addAlgoliaAgent === 'function') {
 		searchClient.addAlgoliaAgent('svelte-instantsearch', version);
-		if (serverContext) {
+		if (collectingServerState) {
 			searchClient.addAlgoliaAgent('svelte-instantsearch-server', version);
 		}
 	}
 
-	// Register before start() so getServerState can observe the instance even if routing throws.
-	if (serverContext) {
-		serverContext.notifyServer(search);
-		registerServerSearch(search);
-	}
-
+	// Start so mainHelper exists before waitForResults (called after render).
 	search.start();
+
+	// Avoid lifecycle APIs during getServerState() — `render()` inside Kit `load`
+	// is not a full component lifecycle and `onMount`/`onDestroy` can throw.
+	if (browser && !collectingServerState) {
+		onMount(() => {
+			search._resetScheduleSearch?.();
+		});
+	}
 
 	onDestroyClientSide(() => {
 		search.dispose();

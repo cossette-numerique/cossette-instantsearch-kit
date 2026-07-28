@@ -1,18 +1,36 @@
-import { getContext, setContext } from 'svelte';
+import { getContext, hasContext, setContext } from 'svelte';
 import type InstantSearch from 'instantsearch.js/es/lib/InstantSearch';
 
-const key = Symbol('InstantSearch');
+const key = Symbol.for('svelte-instantsearch:instantSearch');
+const FALLBACK_KEY = Symbol.for('svelte-instantsearch:instantSearchFallback');
+
+type GlobalWithFallback = typeof globalThis & {
+	[FALLBACK_KEY]?: InstantSearch;
+};
 
 export function setInstantSearchContext(search: InstantSearch) {
-	setContext(key, search);
+	try {
+		setContext(key, search);
+	} catch {
+		// `setContext` throws when `render()` runs inside a SvelteKit `load` function.
+		(globalThis as GlobalWithFallback)[FALLBACK_KEY] = search;
+	}
 }
 
 export function getInstantSearchContext(): InstantSearch {
-	const search = getContext<InstantSearch | undefined>(key);
-	if (!search) {
-		throw new Error(
-			'InstantSearch context is missing. Wrap widgets in <InstantSearch> or <InstantSearchKit>.'
-		);
+	try {
+		if (hasContext(key)) {
+			const search = getContext<InstantSearch | undefined>(key);
+			if (search) return search;
+		}
+	} catch {
+		// Outside a component tree / broken SSR context
 	}
-	return search;
+
+	const fallback = (globalThis as GlobalWithFallback)[FALLBACK_KEY];
+	if (fallback) return fallback;
+
+	throw new Error(
+		'InstantSearch context is missing. Wrap widgets in <InstantSearch> or <InstantSearchKit>.'
+	);
 }

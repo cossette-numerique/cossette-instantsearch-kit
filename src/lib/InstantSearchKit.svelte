@@ -6,7 +6,7 @@
 
 	import InstantSearch from './InstantSearch.svelte';
 	import InstantSearchSSRProvider from './InstantSearchSSRProvider.svelte';
-	import { getServerContext } from './context/serverContext.js';
+	import { getServerContext, isCollectingServerSearch } from './context/serverContext.js';
 	import type { InstantSearchKitRouting } from './createSvelteKitRouter.js';
 	import type { InstantSearchServerState } from './types.js';
 
@@ -39,12 +39,23 @@
 		children
 	}: Props = $props();
 
-	// During getServerState(), avoid reading `$app/state` (not available in that render).
-	const collectingServerState = Boolean(getServerContext());
+	// During getServerState(), `$app/state` page.data is unavailable (throws).
+	const collectingServerState =
+		Boolean(getServerContext()) || isCollectingServerSearch();
+
+	function readPageServerState(): Partial<InstantSearchServerState> | undefined {
+		try {
+			return page.data as Partial<InstantSearchServerState>;
+		} catch {
+			// Outside Kit page rendering (e.g. getServerState via svelte/server render).
+			return undefined;
+		}
+	}
+
 	const resolvedServerState = $derived.by(() => {
 		if (serverState) return serverState;
 		if (collectingServerState) return undefined;
-		return page.data as Partial<InstantSearchServerState>;
+		return readPageServerState();
 	});
 </script>
 

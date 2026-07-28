@@ -3,47 +3,75 @@ import type InstantSearch from 'instantsearch.js/es/lib/InstantSearch';
 
 export const SERVER_CONTEXT_KEY = Symbol.for('svelte-instantsearch:serverContext');
 const STACK_KEY = Symbol.for('svelte-instantsearch:serverContextStack');
+export const SEARCH_REF_KEY = Symbol.for('svelte-instantsearch:searchRef');
+const COLLECTING_KEY = Symbol.for('svelte-instantsearch:collecting');
 
 export type InstantSearchServerContextValue = {
 	notifyServer: (search: InstantSearch) => void;
 	serverUrl: URL;
+	/** Filled by InstantSearch during getServerState render */
+	search?: InstantSearch;
 };
 
-export const SEARCH_REF_KEY = Symbol.for('svelte-instantsearch:searchRef');
+type SearchRefBag = { current: InstantSearch | undefined };
 
-type GlobalWithSearchRef = typeof globalThis & {
-	[SEARCH_REF_KEY]?: { current: InstantSearch | undefined };
-};
-
-/** Direct registration used by InstantSearch during getServerState renders. */
-export function registerServerSearch(search: InstantSearch) {
-	const g = globalThis as GlobalWithSearchRef;
-	if (!g[SEARCH_REF_KEY]) {
-		g[SEARCH_REF_KEY] = { current: undefined };
-	}
-	g[SEARCH_REF_KEY]!.current = search;
-}
-
-export function takeServerSearch(): InstantSearch | undefined {
-	const g = globalThis as GlobalWithSearchRef;
-	const search = g[SEARCH_REF_KEY]?.current;
-	delete g[SEARCH_REF_KEY];
-	return search;
-}
-
-type GlobalWithStack = typeof globalThis & {
+type GlobalWithKeys = typeof globalThis & {
 	[STACK_KEY]?: InstantSearchServerContextValue[];
+	[SEARCH_REF_KEY]?: SearchRefBag[];
+	[COLLECTING_KEY]?: number;
 };
 
-function getStack(): InstantSearchServerContextValue[] {
-	const g = globalThis as GlobalWithStack;
-	return (g[STACK_KEY] ??= []);
+function getSearchRefStack(): SearchRefBag[] {
+	const g = globalThis as GlobalWithKeys;
+	if (!Array.isArray(g[SEARCH_REF_KEY])) {
+		g[SEARCH_REF_KEY] = [];
+	}
+	return g[SEARCH_REF_KEY]!;
+}
+
+/** Push a new collection slot for this getServerState() call. */
+export function beginServerSearchCollection() {
+	const g = globalThis as GlobalWithKeys;
+	g[COLLECTING_KEY] = (g[COLLECTING_KEY] ?? 0) + 1;
+	getSearchRefStack().push({ current: undefined });
+}
+
+export function isCollectingServerSearch(): boolean {
+	return ((globalThis as GlobalWithKeys)[COLLECTING_KEY] ?? 0) > 0;
 }
 
 /**
- * Sync stack used by getServerState(). Stored on globalThis so duplicate SSR
- * module instances (Vite) still share the same stack.
+ * Register the InstantSearch instance for getServerState().
+ * Uses a globalThis stack (Symbol.for) so Vite SSR module duplicates share it.
  */
+export function registerServerSearch(search: InstantSearch) {
+	const top = getSearchRefStack().at(-1);
+	if (top) {
+		top.current = search;
+	}
+}
+
+/** Pop the current collection slot and return its search instance. */
+export function takeServerSearch(): InstantSearch | undefined {
+	const g = globalThis as GlobalWithKeys;
+	if ((g[COLLECTING_KEY] ?? 0) > 0) {
+		g[COLLECTING_KEY]! -= 1;
+	}
+	const search = getSearchRefStack().pop()?.current;
+
+	// Clear context fallbacks used when setContext fails under Kit `load` render().
+	delete (g as Record<symbol, unknown>)[Symbol.for('svelte-instantsearch:instantSearchFallback')];
+	delete (g as Record<symbol, unknown>)[Symbol.for('svelte-instantsearch:indexFallback')];
+	delete (g as Record<symbol, unknown>)[Symbol.for('svelte-instantsearch:ssrFallback')];
+
+	return search;
+}
+
+function getStack(): InstantSearchServerContextValue[] {
+	const g = globalThis as GlobalWithKeys;
+	return (g[STACK_KEY] ??= []);
+}
+
 export function pushServerContext(value: InstantSearchServerContextValue) {
 	getStack().push(value);
 }

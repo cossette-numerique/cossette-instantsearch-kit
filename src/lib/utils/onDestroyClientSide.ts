@@ -1,9 +1,12 @@
+import { browser } from '$app/environment';
 import { onDestroy } from 'svelte';
-import { getServerContext } from '../context/serverContext.js';
+import { getServerContext, isCollectingServerSearch } from '../context/serverContext.js';
 
 export function onDestroyClientSide(callback: () => void) {
-	const serverContext = getServerContext();
-	if (!serverContext) {
-		onDestroy(callback);
+	// Skip during SSR / getServerState collection — lifecycle APIs can throw when
+	// `render()` runs inside a SvelteKit `load` function.
+	if (!browser || getServerContext() || isCollectingServerSearch()) {
+		return;
 	}
+	onDestroy(callback);
 }

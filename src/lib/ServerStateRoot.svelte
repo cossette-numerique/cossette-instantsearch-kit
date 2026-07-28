@@ -1,23 +1,17 @@
 <script lang="ts">
 	import type { Component } from 'svelte';
 
-	import {
-		setServerContext,
-		type InstantSearchServerContextValue
-	} from './context/serverContext.js';
-
 	/**
-	 * Wrapper used by getServerState so server context is set via setContext()
-	 * on a real component (more reliable than render({ context }) alone under Vite SSR).
+	 * Thin wrapper used by getServerState. Server context is provided via the
+	 * globalThis stack (beginServerSearchCollection / pushServerContext) — not
+	 * setContext — because `render()` from `svelte/server` inside `load` is not
+	 * always a full Svelte component lifecycle for context APIs.
 	 */
 	type Props = {
-		serverContext: InstantSearchServerContextValue;
 		component: Component;
 	};
 
-	let { serverContext, component: SearchTree }: Props = $props();
-
-	setServerContext(serverContext);
+	let { component: SearchTree }: Props = $props();
 </script>
 
 <SearchTree />

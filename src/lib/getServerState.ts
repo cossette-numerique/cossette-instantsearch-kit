@@ -2,6 +2,7 @@ import { getInitialResults, waitForResults } from 'instantsearch.js/es/lib/serve
 import { render } from 'svelte/server';
 
 import {
+	beginServerSearchCollection,
 	popServerContext,
 	pushServerContext,
 	registerServerSearch,
@@ -34,40 +35,48 @@ export async function getServerState(
 	component: any,
 	serverUrl: URL
 ): Promise<InstantSearchServerState> {
-	// Clear any leftover ref from a previous failed render.
-	takeServerSearch();
-
 	const serverContext: InstantSearchServerContextValue = {
 		notifyServer: registerServerSearch,
 		serverUrl
 	};
 
+	beginServerSearchCollection();
 	pushServerContext(serverContext);
 	try {
-		render(ServerStateRoot, {
+		// Svelte 5 `render()` is lazy: the tree only executes when `.body` is read.
+		void render(ServerStateRoot, {
 			props: {
-				serverContext,
 				component
 			}
-		});
+		}).body;
+	} catch (error) {
+		takeServerSearch();
+		throw error;
 	} finally {
 		popServerContext();
 	}
 
-	// Wait a macrotask so child widgets finish mounting and schedule their search.
-	await new Promise((resolve) => setTimeout(resolve, 0));
-
+	// Capture immediately after render — before any await — so concurrent
+	// getServerState calls cannot steal this slot from the global stack.
 	const search = takeServerSearch();
-
 	if (!search) {
 		throw new Error(
 			"Unable to retrieve InstantSearch's server state in `getServerState()`. Did you mount <InstantSearch> or <InstantSearchKit>? Pass a regular component (not +page.svelte) to getServerState."
 		);
 	}
 
-	await waitForResults(search);
-	const initialResults = getInitialResults(search.mainIndex);
-	search.dispose();
+	// Wait a macrotask so InstantSearch finishes scheduling (mirrors react-instantsearch).
+	await new Promise<void>((resolve) => {
+		setTimeout(resolve, 0);
+	});
 
-	return { initialResults };
+	try {
+		const requestParamsList = await waitForResults(search);
+		const initialResults = getInitialResults(search.mainIndex, requestParamsList);
+		search.dispose();
+		return { initialResults };
+	} catch (error) {
+		search.dispose();
+		throw error;
+	}
 }
