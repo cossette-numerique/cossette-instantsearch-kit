@@ -99,11 +99,30 @@ export const load = ({ url }) => getServerState(Search, url);
 ## Develop
 
 ```sh
-nvm use   # Node 22+
+nvm use   # Node 24
 npm install
 npm run dev
 ```
 
+## Releases
+
+Publishing is automated: pushing a `v*` tag runs GitHub Actions → `npm publish`.
+
+```sh
+# 1. Land your changes on main
+git checkout main && git pull
+
+# 2. Bump version (creates commit + tag, e.g. v0.1.1)
+npm version patch   # or minor / major
+
+# 3. Push commit + tag — CI publishes to npm
+git push && git push --tags
+```
+
+One-time setup: add an npm automation token as the repo secret `NPM_TOKEN`
+(GitHub → Settings → Secrets and variables → Actions).
+
 ## License
 
 MIT
+

@@ -3,6 +3,10 @@
 	"version": "0.1.0",
 	"description": "Svelte InstantSearch widgets and SvelteKit SSR adapter (port of react-instantsearch + react-instantsearch-nextjs)",
 	"license": "MIT",
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org"
+	},
 	"repository": {
 		"type": "git",
 		"url": "git+ssh://git@github-work:cossette-numerique/cossette-instantsearch-kit.git"
