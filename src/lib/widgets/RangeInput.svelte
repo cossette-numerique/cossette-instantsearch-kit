@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectRange } from "instantsearch.js/es/connectors";
   import type {
     RangeConnectorParams,
@@ -40,13 +41,13 @@
     translations = {},
   }: Props = $props();
 
-  const labels = {
+  const labels = untrack(() => ({
     separatorElementText: "to",
     submitButtonText: "Go",
     ...translations,
-  };
+  }));
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectRange,
     {
       attribute,
@@ -55,7 +56,7 @@
       precision,
     },
     { $$widgetType: "svelte-instantsearch.rangeInput" },
-  );
+  ));
   let { refine, range, start, canRefine } = $derived($store);
   let step = $derived(1 / Math.pow(10, precision || 0));
 

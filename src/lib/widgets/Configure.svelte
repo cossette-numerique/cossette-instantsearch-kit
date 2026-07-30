@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectConfigure } from "instantsearch.js/es/connectors";
   import type { ConfigureConnectorParams } from "instantsearch.js/es/connectors/configure/connectConfigure";
 
@@ -8,9 +9,11 @@
 
   let searchParameters: Props = $props();
 
-  connect(
-    connectConfigure,
-    { searchParameters },
-    { $$widgetType: "svelte-instantsearch.Configure" },
+  untrack(() =>
+    connect(
+      connectConfigure,
+      { searchParameters },
+      { $$widgetType: "svelte-instantsearch.Configure" },
+    ),
   );
 </script>

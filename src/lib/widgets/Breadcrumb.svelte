@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectBreadcrumb } from "instantsearch.js/es/connectors";
   import type { BreadcrumbConnectorParams } from "instantsearch.js/es/connectors/breadcrumb/connectBreadcrumb";
 
@@ -33,12 +34,12 @@
     classes = {},
   }: Props = $props();
 
-  const labels = {
+  const labels = untrack(() => ({
     rootElementText: "Home",
     ...translations,
-  };
+  }));
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectBreadcrumb,
     {
       attributes,
@@ -46,7 +47,7 @@
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.Breadcrumb" },
-  );
+  ));
   let { canRefine, createURL, items, refine } = $derived($store);
 </script>
 

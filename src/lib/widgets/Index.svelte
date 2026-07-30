@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import index from "instantsearch.js/es/widgets/index/index";
   import type { IndexWidgetParams } from "instantsearch.js/es/widgets/index/index";
 
@@ -13,7 +13,7 @@
   let { indexName, indexId = undefined, children, ...rest }: Props = $props();
 
   const parentIndex = getIndexContext();
-  const indexWidget = index({ indexName, indexId, ...rest } as IndexWidgetParams);
+  const indexWidget = untrack(() => index({ indexName, indexId, ...rest } as IndexWidgetParams));
   parentIndex.addWidgets([indexWidget]);
 
   setIndexContext(indexWidget);

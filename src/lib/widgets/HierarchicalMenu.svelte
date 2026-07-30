@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { untrack } from "svelte";
   export type HierarchicalMenuClassNames = {
     root: string;
     noRefinementRoot: string;
@@ -48,14 +49,14 @@
     translations = {},
   }: Props = $props();
 
-  const labels: HierarchicalMenuTranslations = {
+  const labels: HierarchicalMenuTranslations = untrack(() => ({
     showMoreButtonText(options) {
       return options.isShowingMore ? "Show less" : "Show more";
     },
     ...translations,
-  };
+  }));
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectHierarchicalMenu,
     {
       attributes,
@@ -69,7 +70,7 @@
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.HierarchicalMenu" },
-  );
+  ));
 
   let { items, canToggleShowMore, refine, createURL, isShowingMore, canRefine, toggleShowMore } =
     $derived($store);

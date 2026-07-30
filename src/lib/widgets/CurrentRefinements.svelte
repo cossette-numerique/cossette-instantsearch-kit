@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectCurrentRefinements } from "instantsearch.js/es/connectors";
   import type { CurrentRefinementsConnectorParams } from "instantsearch.js/es/connectors/current-refinements/connectCurrentRefinements";
 
@@ -28,7 +29,7 @@
     classes = {},
   }: Props = $props();
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectCurrentRefinements,
     {
       includedAttributes,
@@ -36,7 +37,7 @@
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.currentRefinements" },
-  );
+  ));
   let { items, refine, canRefine } = $derived($store);
 </script>
 

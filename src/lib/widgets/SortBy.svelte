@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectSortBy } from "instantsearch.js/es/connectors";
   import type { SortByConnectorParams } from "instantsearch.js/es/connectors/sort-by/connectSortBy";
 
@@ -17,14 +18,14 @@
 
   let { items, transformItems = undefined, classes = {} }: Props = $props();
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectSortBy,
     {
       items,
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.sortBy" },
-  );
+  ));
 
   let { currentRefinement, options, refine } = $derived($store);
 </script>

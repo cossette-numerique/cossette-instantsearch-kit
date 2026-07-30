@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectToggleRefinement } from "instantsearch.js/es/connectors";
   import type { ToggleRefinementConnectorParams } from "instantsearch.js/es/connectors/toggle-refinement/connectToggleRefinement";
 
@@ -25,11 +26,11 @@
     classes = {},
   }: Props = $props();
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectToggleRefinement,
     { attribute, on: onValue, off },
     { $$widgetType: "svelte-instantsearch.toggleRefinement" },
-  );
+  ));
   let { refine, canRefine, value } = $derived($store);
   let labelToDisplay = $derived(label || value.name);
 </script>

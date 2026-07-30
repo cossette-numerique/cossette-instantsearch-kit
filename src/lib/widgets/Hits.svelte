@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import { connectHits } from "instantsearch.js/es/connectors";
   import type {
     HitsConnectorParams,
@@ -28,14 +28,14 @@
     hit,
   }: Props = $props();
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectHits,
     {
       escapeHTML,
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.hits" },
-  );
+  ));
   let { hits, sendEvent } = $derived($store);
 </script>
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectPoweredBy } from "instantsearch.js/es/connectors";
   import type { PoweredByConnectorParams } from "instantsearch.js/es/connectors/powered-by/connectPoweredBy";
 
@@ -20,7 +21,7 @@
 
   let { url = undefined, theme = "light", classes = {} }: Props = $props();
 
-  const store = connect(connectPoweredBy, { url }, { $$widgetType: "svelte-instantsearch.PoweredBy" });
+  const store = untrack(() => connect(connectPoweredBy, { url }, { $$widgetType: "svelte-instantsearch.PoweredBy" }));
   let { url: stateUrl } = $derived($store);
 </script>
 

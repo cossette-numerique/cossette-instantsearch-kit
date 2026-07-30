@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import ShowMoreButton, {
     type ShowMoreButtonTranslations,
   } from "../components/ShowMoreButton.svelte";
@@ -39,14 +40,14 @@
     translations = {},
   }: Props = $props();
 
-  let labels: MenuTranslations = {
+  const labels: MenuTranslations = untrack(() => ({
     showMoreButtonText(options) {
       return options.isShowingMore ? "Show less" : "Show more";
     },
     ...translations,
-  };
+  }));
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectMenu,
     {
       attribute,
@@ -57,7 +58,7 @@
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.Menu" },
-  );
+  ));
   let { canToggleShowMore, isShowingMore, items, refine, createURL, toggleShowMore, canRefine } =
     $derived($store);
 </script>

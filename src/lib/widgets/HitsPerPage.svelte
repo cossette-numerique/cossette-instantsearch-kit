@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectHitsPerPage } from "instantsearch.js/es/connectors";
   import type { HitsPerPageConnectorParams } from "instantsearch.js/es/connectors/hits-per-page/connectHitsPerPage";
 
@@ -17,14 +18,14 @@
 
   let { items, transformItems = undefined, classes = {} }: Props = $props();
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectHitsPerPage,
     {
       items,
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.hitsPerPage" },
-  );
+  ));
   let { items: stateItems, refine } = $derived($store);
 
   let currentValue = $derived(stateItems.find((item) => item.isRefined)!.value);

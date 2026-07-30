@@ -2,9 +2,8 @@
 	import type { SearchClient } from 'instantsearch.js';
 	import type { InstantSearchOptions } from 'instantsearch.js';
 	import InstantSearchClass from 'instantsearch.js/es/lib/InstantSearch';
-	import type { Snippet } from 'svelte';
+	import { onMount, untrack, type Snippet } from 'svelte';
 	import { browser } from '$app/environment';
-	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 
 	import { setInstantSearchContext } from './context/instantSearchContext.js';
@@ -68,23 +67,25 @@
 		return undefined;
 	}
 
-	const search = new InstantSearchClass({
-		indexName,
-		searchClient,
-		stalledSearchDelay,
-		onStateChange,
-		initialUiState,
-		insights,
-		numberLocale,
-		future,
-		routing: createSvelteKitRouting({
+	const search = untrack(() =>
+		new InstantSearchClass({
 			indexName,
-			serverContext,
-			routing
+			searchClient,
+			stalledSearchDelay,
+			onStateChange,
+			initialUiState,
+			insights,
+			numberLocale,
+			future,
+			routing: createSvelteKitRouting({
+				indexName,
+				serverContext,
+				routing
+			})
 		})
-	});
+	);
 
-	const initialResults = resolveInitialResults(indexName);
+	const initialResults = untrack(() => resolveInitialResults(indexName));
 	// On the server (and when hydrating), inject initial results so InstantSearch
 	// does not schedule a search that getServerState will not use.
 	if (collectingServerState || initialResults) {
@@ -101,12 +102,14 @@
 	setInstantSearchContext(search);
 	setIndexContext(search.mainIndex);
 
-	if ('addAlgoliaAgent' in searchClient && typeof searchClient.addAlgoliaAgent === 'function') {
-		searchClient.addAlgoliaAgent('svelte-instantsearch', version);
-		if (collectingServerState) {
-			searchClient.addAlgoliaAgent('svelte-instantsearch-server', version);
+	untrack(() => {
+		if ('addAlgoliaAgent' in searchClient && typeof searchClient.addAlgoliaAgent === 'function') {
+			searchClient.addAlgoliaAgent('svelte-instantsearch', version);
+			if (collectingServerState) {
+				searchClient.addAlgoliaAgent('svelte-instantsearch-server', version);
+			}
 		}
-	}
+	});
 
 	// Start so mainHelper exists before waitForResults (called after render).
 	search.start();

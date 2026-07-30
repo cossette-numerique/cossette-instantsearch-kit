@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectClearRefinements } from "instantsearch.js/es/connectors";
   import type { ClearRefinementsConnectorParams } from "instantsearch.js/es/connectors/clear-refinements/connectClearRefinements";
 
@@ -28,12 +29,12 @@
     classes = {},
   }: Props = $props();
 
-  const labels = {
+  const labels = untrack(() => ({
     resetButtonText: "Clear refinements",
     ...translations,
-  };
+  }));
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectClearRefinements,
     {
       includedAttributes,
@@ -41,7 +42,7 @@
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.ClearRefinements" },
-  );
+  ));
   let { canRefine, refine } = $derived($store);
   let disabled = $derived(!canRefine);
 </script>

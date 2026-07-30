@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import { connectSearchBox } from "instantsearch.js/es/connectors";
   import type { SearchBoxConnectorParams } from "instantsearch.js/es/connectors/search-box/connectSearchBox";
 
@@ -44,19 +44,19 @@
     loadingIcon,
   }: Props = $props();
 
-  const labels: SearchBoxTranslations = {
+  const labels: SearchBoxTranslations = untrack(() => ({
     submitButtonTitle: "Submit",
     resetButtonTitle: "Reset",
     ...translations,
-  };
+  }));
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectSearchBox,
     { queryHook },
     {
       $$widgetType: "svelte-instantsearch.SearchBox",
     },
-  );
+  ));
   let { query, refine, clear, isSearchStalled } = $derived($store);
 
   let input: HTMLInputElement;

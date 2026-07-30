@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectStats } from "instantsearch.js/es/connectors";
   import type { StatsConnectorParams } from "instantsearch.js/es/connectors/stats/connectStats";
 
@@ -29,7 +30,7 @@
 
   let { classes = {}, translations = {} }: Props = $props();
 
-  const store = connect(connectStats, undefined, { $$widgetType: "svelte-instantsearch.stats" });
+  const store = untrack(() => connect(connectStats, undefined, { $$widgetType: "svelte-instantsearch.stats" }));
 
   let { nbHits, processingTimeMS, nbSortedHits, areHitsSorted } = $derived($store);
 
@@ -40,14 +41,14 @@
     areHitsSorted,
   });
 
-  const labels = {
+  const labels = untrack(() => ({
     rootElementText(options: StatsTranslationOptions) {
       return options.areHitsSorted
         ? `${options.nbSortedHits!.toLocaleString()} relevant results sorted out of ${options.nbHits.toLocaleString()} found in ${options.processingTimeMS.toLocaleString()}ms`
         : `${options.nbHits.toLocaleString()} results found in ${options.processingTimeMS.toLocaleString()}ms`;
     },
     ...translations,
-  };
+  }));
 </script>
 
 <div class={cx("ais-Stats", classes.root)}>

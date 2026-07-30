@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import { connectInfiniteHits } from "instantsearch.js/es/connectors";
   import type {
     InfiniteHitsConnectorParams,
@@ -43,13 +43,13 @@
     hit,
   }: Props = $props();
 
-  let labels: InfiniteHitsTranslations = {
+  const labels: InfiniteHitsTranslations = untrack(() => ({
     showMoreButtonText: "Show more results",
     showPreviousButtonText: "Show previous results",
     ...translations,
-  };
+  }));
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectInfiniteHits,
     {
       cache,
@@ -58,7 +58,7 @@
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.infiniteHits" },
-  );
+  ));
   let {
     hits,
     showPrevious: onShowPrevious,

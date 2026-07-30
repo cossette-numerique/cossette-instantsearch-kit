@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { connectPagination } from "instantsearch.js/es/connectors";
   import type { PaginationConnectorParams } from "instantsearch.js/es/connectors/pagination/connectPagination";
 
@@ -59,7 +60,7 @@
     classes = {},
   }: Props = $props();
 
-  const labels: PaginationTranslations = {
+  const labels: PaginationTranslations = untrack(() => ({
     firstPageItemText: "‹‹",
     previousPageItemText: "‹",
     nextPageItemText: "›",
@@ -71,13 +72,13 @@
     lastPageItemAriaLabel: "Last",
     pageItemAriaLabel: ({ currentPage }) => `Page ${currentPage}`,
     ...translations,
-  };
+  }));
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectPagination,
     { padding, totalPages },
     { $$widgetType: "svelte-instantsearch.pagination" },
-  );
+  ));
   let { nbPages, pages, currentRefinement, createURL, refine, isFirstPage, isLastPage } =
     $derived($store);
 

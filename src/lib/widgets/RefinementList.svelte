@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import ShowMoreButton, {
     type ShowMoreButtonTranslations,
   } from "../components/ShowMoreButton.svelte";
@@ -53,7 +54,7 @@
     translations = {},
   }: Props = $props();
 
-  const labels: RefinementListTranslations = {
+  const labels: RefinementListTranslations = untrack(() => ({
     resetButtonTitle: "Clear the search query",
     submitButtonTitle: "Submit the search query",
     noResultsText: "No results.",
@@ -61,9 +62,9 @@
       return options.isShowingMore ? "Show less" : "Show more";
     },
     ...translations,
-  };
+  }));
 
-  const store = connect(
+  const store = untrack(() => connect(
     connectRefinementList,
     {
       attribute,
@@ -76,7 +77,7 @@
       transformItems,
     },
     { $$widgetType: "svelte-instantsearch.refinementList" },
-  );
+  ));
 
   let {
     items,
@@ -124,6 +125,8 @@
           />
           <button
             class="ais-SearchBox-reset"
+            aria-label={labels.resetButtonTitle}
+            title={labels.resetButtonTitle}
             onclick={() => {
               searchForItems("");
               query = "";
