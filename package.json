@@ -1,6 +1,6 @@
 {
 	"name": "cossette-instantsearch-kit",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"description": "Svelte InstantSearch widgets and SvelteKit SSR adapter (port of react-instantsearch + react-instantsearch-nextjs)",
 	"license": "MIT",
 	"publishConfig": {
