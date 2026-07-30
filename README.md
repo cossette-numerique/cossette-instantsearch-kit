@@ -106,7 +106,7 @@ npm run dev
 
 ## Releases
 
-Publishing is automated: pushing a `v*` tag runs GitHub Actions → `npm publish`.
+Publishing is automated via [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) (GitHub OIDC — no long-lived npm token). Pushing a `v*` tag runs CI → `npm publish`.
 
 ```sh
 # 1. Land your changes on main
@@ -119,8 +119,19 @@ npm version patch   # or minor / major
 git push && git push --tags
 ```
 
-One-time setup: add an npm automation token as the repo secret `NPM_TOKEN`
-(GitHub → Settings → Secrets and variables → Actions).
+### One-time: trusted publisher on npm
+
+1. Open the package on npmjs.com → **Package Settings** → **Trusted Publisher**
+2. Choose **GitHub Actions** and set:
+   - **Organization or user:** `cossette-numerique`
+   - **Repository:** `cossette-instantsearch-kit`
+   - **Workflow filename:** `publish.yml` (filename only, not the path)
+   - **Allowed actions:** include `npm publish`
+3. Save
+
+If the package doesn’t exist yet, publish once from your machine (with 2FA), then add the trusted publisher, or create the empty package on npm first.
+
+You can remove the `NPM_TOKEN` GitHub secret if you added one earlier — it’s unused now.
 
 ## License
 
