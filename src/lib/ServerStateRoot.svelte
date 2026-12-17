@@ -8,10 +8,12 @@
 	 * always a full Svelte component lifecycle for context APIs.
 	 */
 	type Props = {
-		component: Component;
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		component: Component<any>;
+		props?: Record<string, unknown>;
 	};
 
-	let { component: SearchTree }: Props = $props();
+	let { component: SearchTree, props = {} }: Props = $props();
 </script>
 
-<SearchTree />
+<SearchTree {...props} />

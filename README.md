@@ -51,6 +51,9 @@ import Search from './Search.svelte';
 export const load = ({ url }) => getServerState(Search, url);
 ```
 
+A third argument passes props to the component for the server pass: `getServerState(Search, url, { locale })`. Give it the same values the page does.
+
+
 ```svelte
 <!-- src/routes/search/+page.svelte -->
 <script lang="ts">

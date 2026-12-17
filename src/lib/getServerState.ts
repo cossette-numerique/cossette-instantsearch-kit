@@ -29,11 +29,15 @@ export { getServerContext, setServerContext } from './context/serverContext.js';
  *
  * export const load = ({ url }) => getServerState(Search, url);
  * ```
+ *
+ * `props` are passed to the component for this server pass. Pass the same
+ * values the page gives it, or the server results will not match the client render.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function getServerState(
 	component: any,
-	serverUrl: URL
+	serverUrl: URL,
+	props: Record<string, unknown> = {}
 ): Promise<InstantSearchServerState> {
 	const serverContext: InstantSearchServerContextValue = {
 		notifyServer: registerServerSearch,
@@ -46,7 +50,8 @@ export async function getServerState(
 		// Svelte 5 `render()` is lazy: the tree only executes when `.body` is read.
 		void render(ServerStateRoot, {
 			props: {
-				component
+				component,
+				props
 			}
 		}).body;
 	} catch (error) {
