@@ -2,7 +2,7 @@
 	import type { SearchClient } from 'instantsearch.js';
 	import type { InstantSearchOptions } from 'instantsearch.js';
 	import InstantSearchClass from 'instantsearch.js/es/lib/InstantSearch';
-	import { onMount, untrack, type Snippet } from 'svelte';
+	import { onDestroy, onMount, untrack, type Snippet } from 'svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 
@@ -125,6 +125,13 @@
 	onDestroyClientSide(() => {
 		search.dispose();
 	});
+
+	// Normal Kit SSR (not getServerState): Svelte runs `onDestroy` once the server
+	// render ends. Without this the instance outlives the request — it runs a real
+	// search and renders widgets outside the request context.
+	if (!browser && !collectingServerState) {
+		onDestroy(() => search.dispose());
+	}
 </script>
 
 {#if search.started}
